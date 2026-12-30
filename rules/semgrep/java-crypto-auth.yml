@@ -1,0 +1,163 @@
+rules:
+  - id: java-weak-message-digest
+    languages: [java]
+    severity: WARNING
+    message: 检测到 MD5/SHA-1 摘要算法。若用于密码存储或安全签名，请替换为 bcrypt/Argon2id/PBKDF2 或 SHA-256 以上算法。
+    metadata:
+      category: security
+      cwe: "CWE-328"
+      owasp: "A02:2021"
+      confidence: low
+    pattern-either:
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance("SHA-1")
+      - pattern: MessageDigest.getInstance("SHA1")
+
+  - id: java-weak-symmetric-cipher
+    languages: [java]
+    severity: WARNING
+    message: 检测到弱对称加密算法或 ECB 模式（DES/DESede/AES-ECB）。建议使用 AES/GCM/NoPadding 并采用随机 IV。
+    metadata:
+      category: security
+      cwe: "CWE-327"
+      owasp: "A02:2021"
+      confidence: medium
+    pattern-either:
+      - pattern: Cipher.getInstance("DES")
+      - pattern: Cipher.getInstance("DES/...")
+      - pattern: Cipher.getInstance("DESede/...")
+      - pattern: Cipher.getInstance("AES")
+      - pattern: Cipher.getInstance("AES/ECB/...")
+
+  - id: java-insecure-random
+    languages: [java]
+    severity: INFO
+    message: 检测到 java.util.Random 实例。若用于生成 Token、验证码、会话 ID 或密钥，请替换为 java.security.SecureRandom。
+    metadata:
+      category: security
+      cwe: "CWE-330"
+      owasp: "A02:2021"
+      confidence: low
+    pattern: new Random(...)
+
+  - id: java-tls-hostname-verifier-bypass
+    languages: [java]
+    severity: ERROR
+    message: 检测到恒返回 true 的 HostnameVerifier，将完全跳过 TLS 主机名校验，存在中间人攻击风险。
+    metadata:
+      category: security
+      cwe: "CWE-295"
+      owasp: "A07:2021"
+      confidence: high
+    pattern-regex: 'verify\s*\(\s*String\s+\w+\s*,\s*SSLSession\s+\w+\s*\)\s*\{\s*return\s+true\s*;\s*\}'
+
+  - id: java-tls-empty-trustmanager
+    languages: [java]
+    severity: ERROR
+    message: 检测到空实现的 checkServerTrusted 方法，将信任任意服务端证书并导致 TLS 校验失效。
+    metadata:
+      category: security
+      cwe: "CWE-295"
+      owasp: "A07:2021"
+      confidence: high
+    pattern-regex: 'checkServerTrusted\s*\([^)]*\)\s*(throws\s+[^{]+)?\{\s*\}'
+
+  - id: java-shiro-hardcoded-cipherkey
+    languages: [java]
+    severity: ERROR
+    message: 检测到 Shiro RememberMe 硬编码 CipherKey。若使用公开默认密钥或跨环境复用，可能导致 RememberMe 反序列化 RCE。
+    metadata:
+      category: security
+      cwe: "CWE-798"
+      owasp: "A02:2021"
+      confidence: high
+    pattern-either:
+      - pattern: $MGR.setCipherKey(Base64.decode("..."))
+      - pattern: $MGR.setCipherKey("...".getBytes(...))
+
+  - id: java-spring-security-permissive-all
+    languages: [java]
+    severity: WARNING
+    message: 检测到 Spring Security 过宽的通配符放行规则（/** permitAll 或 web.ignoring）。请核查认证与授权边界是否被意外绕过。
+    metadata:
+      category: security
+      cwe: "CWE-862"
+      owasp: "A01:2021"
+      confidence: medium
+    pattern-either:
+      - pattern: $HTTP.antMatchers("/**").permitAll()
+      - pattern: $HTTP.requestMatchers("/**").permitAll()
+      - pattern: $WEB.ignoring().antMatchers("/**")
+      - pattern: $WEB.ignoring().requestMatchers("/**")
+
+  - id: java-jwt-unsafe-verify
+    languages: [java]
+    severity: ERROR
+    message: 检测到不安全的 JWT 解析或算法配置（parseClaimsJwt 跳过验签 / Algorithm.none()）。请强制校验签名与合法算法白名单。
+    metadata:
+      category: security
+      cwe: "CWE-347"
+      owasp: "A07:2021"
+      confidence: high
+    pattern-either:
+      - pattern: $PARSER.parseClaimsJwt(...)
+      - pattern: $PARSER.parsePlaintextJwt(...)
+      - pattern: Algorithm.none()
+
+  - id: java-satoken-saignore-audit
+    languages: [java]
+    severity: INFO
+    message: 检测到 Sa-Token @SaIgnore 注解。请确认该接口确实需要匿名公开访问，避免管理或写操作接口误放行。
+    metadata:
+      category: security
+      cwe: "CWE-862"
+      owasp: "A01:2021"
+      confidence: low
+    pattern-regex: '@SaIgnore\b'
+
+  - id: java-cors-wildcard-with-credentials
+    languages: [java]
+    severity: ERROR
+    message: 检测到 CORS 同时允许通配符来源（*）并开启 allowCredentials(true)，可能导致跨站窃取认证数据。
+    metadata:
+      category: security
+      cwe: "CWE-942"
+      owasp: "A05:2021"
+      confidence: high
+    pattern-either:
+      - pattern: |
+          $CORS.allowedOrigins("*").allowCredentials(true)
+      - pattern: |
+          $CORS.allowedOriginPatterns("*").allowCredentials(true)
+      - pattern: |
+          $CORS.addAllowedOrigin("*");
+          ...
+          $CORS.setAllowCredentials(true);
+      - pattern: |
+          $CORS.addAllowedOriginPattern("*");
+          ...
+          $CORS.setAllowCredentials(true);
+
+  - id: java-cookie-insecure-flags
+    languages: [java]
+    severity: WARNING
+    message: 检测到显式关闭 Cookie 的 HttpOnly 或 Secure 属性。会话或认证 Cookie 应保持 HttpOnly=true 并在 HTTPS 下开启 Secure=true。
+    metadata:
+      category: security
+      cwe: "CWE-614"
+      owasp: "A05:2021"
+      confidence: medium
+    pattern-either:
+      - pattern: $COOKIE.setHttpOnly(false)
+      - pattern: $COOKIE.setSecure(false)
+
+  - id: java-hardcoded-password-assignment
+    languages: [java]
+    severity: WARNING
+    message: 检测到疑似硬编码密码/密钥赋值。请确认是否为真实凭证，迁移至密钥管理并在报告中脱敏。
+    metadata:
+      category: secrets
+      cwe: "CWE-798"
+      owasp: "A07:2021"
+      confidence: low
+    pattern-regex: '(?i)\b(password|passwd|secret|secretKey|accessKeySecret|jwtSecret|cipherKey)\s*=\s*"[^"${}]{4,}"'

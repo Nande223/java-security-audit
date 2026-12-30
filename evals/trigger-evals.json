@@ -1,0 +1,86 @@
+[
+  {
+    "query": "我们这个基于若依改的 Spring Boot 后台下周要上线了，帮我做一次全量本地安全漏洞扫描，重点看看 MyBatis SQL 注入、越权和配置文件泄露，出份 Markdown 和 JSON 报告，别改业务代码。",
+    "should_trigger": true
+  },
+  {
+    "query": "帮我对当前目录下的 Java 项目做代码安全审计，排查一下 Shiro RememberMe、Fastjson 反序列化、XXE、SSRF 以及 pom.xml 里的老版本高危依赖。",
+    "should_trigger": true
+  },
+  {
+    "query": "Please run a full read-only security audit on this Spring Boot + MyBatis-Plus repository and generate a redacted security report in Markdown and JSON.",
+    "should_trigger": true
+  },
+  {
+    "query": "最近安全部要做等保复测，帮我扫一下这个多租户 SaaS 后端工程，看看有没有 IDOR 越权、租户隔离失效、Druid 监控暴露或者硬编码 OSS AK/SK。",
+    "should_trigger": true
+  },
+  {
+    "query": "我接手了一个历史遗留的人人权限（renren-fast）项目，环境离线没装 Semgrep，帮我做个完整的只读安全体检，区分一下真漏洞和误报。",
+    "should_trigger": true
+  },
+  {
+    "query": "Can you audit our Java microservice codebase for Sa-Token @SaIgnore misuse, weak JWT verification, path traversal in file download endpoints, and hardcoded secrets?",
+    "should_trigger": true
+  },
+  {
+    "query": "帮我全面排查一下这个 Gradle Java 工程的安全风险，检查一下 XXL-JOB 的 accessToken、Actuator 端点、CORS 配置和所有 Controller 的权限注解覆盖情况。",
+    "should_trigger": true
+  },
+  {
+    "query": "客户让我们提交一份自查漏洞报告，请对当前 Java 后台仓库跑一遍只读安全审计，不要改任何文件也不要跑 mvn package，只要脱敏后的中文报告和结构化 JSON。",
+    "should_trigger": true
+  },
+  {
+    "query": "Audit this JeecgBoot / Spring Boot project for OWASP Top 10 Java vulnerabilities including SpEL injection, Zip Slip, and vulnerable Maven dependencies.",
+    "should_trigger": true
+  },
+  {
+    "query": "我们 Nginx 访问日志里昨晚冒出来一堆 ${jndi:ldap://...} 和反序列化报错，帮我结合这个 Java 后端项目代码和这份导出的日志文件做一次只读安全审计，判断有没有真实 Log4Shell 风险和攻击迹象，不要改代码也不要动线上主机。",
+    "should_trigger": true
+  },
+  {
+    "query": "帮我查查这个仓库里有没有把数据库密码、阿里云密钥或者私钥硬编码进代码或测试类里，顺便把后端接口的安全漏洞一起全面审计一遍。",
+    "should_trigger": true
+  },
+  {
+    "query": "帮我用 Spring Security 6 和 JWT 从零写一个用户登录与刷新 Token 的接口，顺便加上单元测试。",
+    "should_trigger": false
+  },
+  {
+    "query": "这条 MyBatis XML 查询语句在线上跑了 8 秒太慢了，帮我分析执行计划并加索引优化一下 SQL 性能。",
+    "should_trigger": false
+  },
+  {
+    "query": "直接帮我修改 pom.xml 把 fastjson 1.2.68 升级到 fastjson2 并重构所有报错的调用点，跑通 mvn test。",
+    "should_trigger": false
+  },
+  {
+    "query": "请对我们刚部署在测试环境 https://staging.example.com 的站点做一次黑盒渗透测试，尝试注入 payload 看看能不能打穿登录页。",
+    "should_trigger": false
+  },
+  {
+    "query": "帮我给这个 React + TypeScript 前端项目排查一下打包体积过大和首屏白屏性能问题。",
+    "should_trigger": false
+  },
+  {
+    "query": "解释一下 Apache Shiro CVE-2016-4437 反序列化漏洞的底层原理是什么，不用扫描我本地代码。",
+    "should_trigger": false
+  },
+  {
+    "query": "帮我写一个 GitHub Actions CI 工作流配置文件，用于在每次 PR 时自动构建 Docker 镜像并推送到私有仓库。",
+    "should_trigger": false
+  },
+  {
+    "query": "帮我用 Python FastAPI 做一个多租户任务调度系统，并设计一下 PostgreSQL 表结构。",
+    "should_trigger": false
+  },
+  {
+    "query": "我用 Go 写了一个微服务网关，帮我检查一下 Go 代码里的 goroutine 泄漏和并发竞态问题。",
+    "should_trigger": false
+  },
+  {
+    "query": "帮我根据数据库表 t_order 生成若依风格的 Entity、Mapper、Service、Controller 增删改查代码。",
+    "should_trigger": false
+  }
+]

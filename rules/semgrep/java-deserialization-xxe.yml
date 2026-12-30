@@ -1,0 +1,110 @@
+rules:
+  - id: java-object-input-stream
+    languages: [java]
+    severity: WARNING
+    message: 检测到 Java 原生反序列化入口 ObjectInputStream。请确认输入流来源是否可信，并检查是否配置 ObjectInputFilter 或类白名单。
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"
+      confidence: medium
+    pattern: new ObjectInputStream(...)
+
+  - id: java-xml-decoder
+    languages: [java]
+    severity: ERROR
+    message: 检测到 XMLDecoder 反序列化入口。解析不可信 XML 时可直接执行任意 Java 方法。
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"
+      confidence: high
+    pattern: new XMLDecoder(...)
+
+  - id: java-fastjson-autotype-enabled
+    languages: [java]
+    severity: ERROR
+    message: 检测到显式开启 Fastjson AutoType 支持。反序列化不可信 JSON 时极易导致远程代码执行。
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"
+      confidence: high
+    pattern-either:
+      - pattern: $CFG.setAutoTypeSupport(true)
+      - pattern: ParserConfig.getGlobalInstance().setAutoTypeSupport(true)
+
+  - id: java-fastjson-parse-untrusted
+    languages: [java]
+    severity: WARNING
+    message: 检测到 Fastjson JSON.parse / parseObject 调用。请结合 pom.xml 中的 Fastjson 版本（<1.2.83 或未开启 safeMode）与输入来源核查反序列化风险。
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"
+      confidence: low
+    pattern-either:
+      - pattern: JSON.parse($INPUT)
+      - pattern: JSON.parseObject($INPUT)
+      - pattern: JSON.parseObject($INPUT, Object.class)
+
+  - id: java-jackson-default-typing
+    languages: [java]
+    severity: ERROR
+    message: 检测到 Jackson 启用多态类型反序列化（enableDefaultTyping / activateDefaultTyping）。若反序列化不可信数据且缺少严格 PolymorphicTypeValidator，可能导致 RCE。
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"
+      confidence: high
+    pattern-either:
+      - pattern: $MAPPER.enableDefaultTyping(...)
+      - pattern: $MAPPER.activateDefaultTyping(...)
+
+  - id: java-snakeyaml-unsafe-constructor
+    languages: [java]
+    severity: ERROR
+    message: 检测到无参 new Yaml() 构造。SnakeYAML 1.x 默认允许反序列化任意 Java 类型，解析外部 YAML 时请使用 SafeConstructor 或升级 SnakeYAML 2.x。
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"
+      confidence: medium
+    pattern: new Yaml()
+
+  - id: java-xstream-unrestricted
+    languages: [java]
+    severity: WARNING
+    message: 检测到 XStream 实例创建。请核查是否配置了安全白名单（allowTypes / allowTypesByWildcard）且避免反序列化外部输入。
+    metadata:
+      category: security
+      cwe: "CWE-502"
+      owasp: "A08:2021"
+      confidence: low
+    pattern: new XStream(...)
+
+  - id: java-xxe-documentbuilderfactory
+    languages: [java]
+    severity: WARNING
+    message: 检测到 DocumentBuilderFactory.newInstance()。请确认已设置 disallow-doctype-decl 为 true 并禁用外部实体，防范 XXE。
+    metadata:
+      category: security
+      cwe: "CWE-611"
+      owasp: "A05:2021"
+      confidence: medium
+    pattern: DocumentBuilderFactory.newInstance(...)
+
+  - id: java-xxe-other-xml-parsers
+    languages: [java]
+    severity: WARNING
+    message: 检测到 XML 解析器工厂（SAXParserFactory / XMLInputFactory / SAXReader / TransformerFactory）。请核查是否已禁用 DTD 与外部实体解析。
+    metadata:
+      category: security
+      cwe: "CWE-611"
+      owasp: "A05:2021"
+      confidence: medium
+    pattern-either:
+      - pattern: SAXParserFactory.newInstance(...)
+      - pattern: XMLInputFactory.newInstance(...)
+      - pattern: TransformerFactory.newInstance(...)
+      - pattern: new SAXReader(...)

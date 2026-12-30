@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://java-security-audit.local/schemas/attack-event.schema.json",
+  "title": "Java Security Attack Event",
+  "type": "object",
+  "required": [
+    "id",
+    "event_type",
+    "status",
+    "severity",
+    "confidence",
+    "title",
+    "source",
+    "evidence",
+    "assessment"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_-]+$"
+    },
+    "event_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "ATTEMPT_SUSPECTED",
+        "ACTIVITY_SUSPECTED",
+        "EXECUTION_EVIDENCE",
+        "POSSIBLE_COMPROMISE",
+        "INCONCLUSIVE",
+        "FALSE_POSITIVE",
+        "NOT_RUN_NO_EVIDENCE"
+      ]
+    },
+    "severity": {
+      "enum": ["Critical", "High", "Medium", "Low", "Info"]
+    },
+    "confidence": {
+      "enum": ["HIGH", "MEDIUM", "LOW"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": ["string", "null"]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_ip": {
+      "type": ["string", "null"]
+    },
+    "request_target": {
+      "type": ["string", "null"]
+    },
+    "matched_indicator": {
+      "type": ["string", "null"]
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assessment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timeline_stage": {
+      "type": ["string", "null"],
+      "enum": [
+        "malicious_request",
+        "app_log_processing",
+        "outbound_network",
+        "jvm_child_process_or_classload",
+        "file_drop_or_persistence",
+        null
+      ]
+    },
+    "related_finding_ids": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "recommendation": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": false
+}

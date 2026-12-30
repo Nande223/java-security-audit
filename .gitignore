@@ -1,0 +1,15 @@
+# OS & Editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Transient audit outputs & eval run workspaces
+security-reports/
+evals/workspace/
+*.log
+!evals/fixtures/sample-attack-logs/*.log

@@ -1,0 +1,38 @@
+# Synthetic production config fixture for security audit testing only
+server:
+  port: 8080
+  error:
+    include-stacktrace: always
+
+spring:
+  datasource:
+    url: jdbc:mysql://10.20.30.40:3306/enterprise_erp?useSSL=false
+    username: erp_app
+    password: ProdDbPass_AuditDemo_2026!
+    druid:
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        reset-enable: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+xxl:
+  job:
+    admin:
+      addresses: http://10.20.30.50:8088/xxl-job-admin
+    accessToken: default_token
+    executor:
+      appname: sample-vuln-executor
+      port: 9999
+
+aliyun:
+  oss:
+    endpoint: https://internal-oss.corp.local
+    bucket: enterprise-private-docs
+    access-key-id: LTAI5tFakeDemoKey99887766
+    access-key-secret: FakeSecretValueForAuditTestOnly998877

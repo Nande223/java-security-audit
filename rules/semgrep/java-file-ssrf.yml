@@ -1,0 +1,95 @@
+rules:
+  - id: java-path-traversal-file-ctor
+    languages: [java]
+    severity: WARNING
+    message: 检测到基于动态路径变量构造 File/Path。请核查用户输入是否先经文件名净化及 normalize().startsWith(baseDir) 边界校验。
+    metadata:
+      category: security
+      cwe: "CWE-22"
+      owasp: "A01:2021"
+      confidence: low
+    pattern-either:
+      - patterns:
+          - pattern: new File($BASE, $USER_PATH)
+          - pattern-not: new File($BASE, "...")
+      - patterns:
+          - pattern: Paths.get($BASE, $USER_PATH)
+          - pattern-not: Paths.get($BASE, "...")
+
+  - id: java-multipart-original-filename
+    languages: [java]
+    severity: WARNING
+    message: 检测到使用 MultipartFile.getOriginalFilename()。该值由客户端完全可控，直接拼接路径或信任扩展名可能导致路径穿越或恶意文件上传。
+    metadata:
+      category: security
+      cwe: "CWE-434"
+      owasp: "A04:2021"
+      confidence: medium
+    pattern: $FILE.getOriginalFilename()
+
+  - id: java-zip-slip-entry-name
+    languages: [java]
+    severity: WARNING
+    message: 检测到使用 ZipEntry.getName() 构造目标文件。解压前必须校验规范化后的目标路径仍位于目标目录内，防范 Zip Slip。
+    metadata:
+      category: security
+      cwe: "CWE-22"
+      owasp: "A01:2021"
+      confidence: medium
+    pattern-either:
+      - pattern: new File($DIR, $ENTRY.getName())
+      - pattern: $DIR.resolve($ENTRY.getName())
+
+  - id: java-ssrf-http-clients
+    languages: [java]
+    severity: WARNING
+    message: 检测到使用动态 URL 发起服务端 HTTP 请求。若 URL 受外部输入控制且缺少协议/主机/解析后 IP 白名单校验，可能导致 SSRF。
+    metadata:
+      category: security
+      cwe: "CWE-918"
+      owasp: "A10:2021"
+      confidence: low
+    pattern-either:
+      - patterns:
+          - pattern: $REST.getForObject($URL, ...)
+          - pattern-not: $REST.getForObject("...", ...)
+      - patterns:
+          - pattern: $REST.exchange($URL, ...)
+          - pattern-not: $REST.exchange("...", ...)
+      - patterns:
+          - pattern: new URL($URL).openConnection(...)
+          - pattern-not: new URL("...").openConnection(...)
+      - patterns:
+          - pattern: new HttpGet($URL)
+          - pattern-not: new HttpGet("...")
+      - patterns:
+          - pattern: new HttpPost($URL)
+          - pattern-not: new HttpPost("...")
+
+  - id: java-open-redirect
+    languages: [java]
+    severity: WARNING
+    message: 检测到动态重定向目标。若重定向 URL 来自外部参数且未校验同源或白名单域名，可能导致开放重定向或钓鱼攻击。
+    metadata:
+      category: security
+      cwe: "CWE-601"
+      owasp: "A01:2021"
+      confidence: medium
+    pattern-either:
+      - patterns:
+          - pattern: $RESP.sendRedirect($URL)
+          - pattern-not: $RESP.sendRedirect("...")
+      - pattern: 'return "redirect:" + $URL;'
+
+  - id: java-oss-presigned-url-audit
+    languages: [java]
+    severity: INFO
+    message: 检测到对象存储（OSS/MinIO）预签名 URL 生成调用。请核查对象 Key 是否校验当前用户/租户归属以及过期时间是否过长。
+    metadata:
+      category: security
+      cwe: "CWE-639"
+      owasp: "A01:2021"
+      confidence: low
+    pattern-either:
+      - pattern: $CLIENT.generatePresignedUrl(...)
+      - pattern: $CLIENT.getPresignedObjectUrl(...)

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://java-security-audit.local/schemas/finding.schema.json",
+  "title": "Java Security Finding",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "category",
+    "severity",
+    "confidence",
+    "status",
+    "file",
+    "description",
+    "recommendation"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cwe": {
+      "type": ["string", "null"],
+      "pattern": "^CWE-[0-9]+$"
+    },
+    "severity": {
+      "enum": ["P0", "P1", "P2", "P3", "INFO"]
+    },
+    "confidence": {
+      "enum": ["HIGH", "MEDIUM", "LOW"]
+    },
+    "status": {
+      "enum": ["CONFIRMED", "POTENTIAL", "NEEDS_REVIEW", "FALSE_POSITIVE", "NOT_RUN"]
+    },
+    "source": {
+      "enum": ["semgrep", "dependency-check", "gitleaks", "builtin-prescan", "ai-audit", "hybrid"]
+    },
+    "scope": {
+      "enum": ["prod", "test-secrets-only", "config", "dependency"]
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "line": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "end_line": {
+      "type": ["integer", "null"],
+      "minimum": 1
+    },
+    "rule_id": {
+      "type": ["string", "null"]
+    },
+    "component": {
+      "type": ["object", "null"],
+      "properties": {
+        "group_id": {"type": ["string", "null"]},
+        "artifact_id": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]},
+        "fixed_version": {"type": ["string", "null"]},
+        "cve": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "advisory": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "type": ["string", "null"]
+    },
+    "data_flow": {
+      "type": ["string", "null"]
+    },
+    "preconditions": {
+      "type": ["string", "null"]
+    },
+    "recommendation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verification": {
+      "type": ["string", "null"]
+    },
+    "false_positive_reason": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": false
+}

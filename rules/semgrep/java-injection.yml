@@ -1,0 +1,157 @@
+rules:
+  - id: java-jdbc-statement-concat
+    languages: [java]
+    severity: ERROR
+    message: 检测到 JDBC Statement 字符串拼接执行 SQL。请核查拼接变量是否受外部输入控制，并改用 PreparedStatement 参数绑定。
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      owasp: "A03:2021"
+      confidence: medium
+    pattern-either:
+      - pattern: $STMT.executeQuery($A + $B)
+      - pattern: $STMT.executeUpdate($A + $B)
+      - pattern: $STMT.execute($A + $B)
+
+  - id: java-jdbc-prepared-statement-concat
+    languages: [java]
+    severity: WARNING
+    message: 检测到 prepareStatement 参数中存在字符串拼接。即使使用 PreparedStatement，拼接未白名单化的外部输入仍会导致 SQL 注入。
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      owasp: "A03:2021"
+      confidence: medium
+    pattern: $CONN.prepareStatement($A + $B)
+
+  - id: java-mybatis-annotation-dollar-interpolation
+    languages: [java]
+    severity: ERROR
+    message: 检测到 MyBatis SQL 注解中使用 ${...} 文本替换。请追踪参数来源，值参数改用 #{...}，动态列名/排序字段必须做严格白名单映射。
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      owasp: "A03:2021"
+      confidence: medium
+    pattern-regex: '@(Select|Update|Delete|Insert)\s*\([^)]*\$\{[^}]+\}[^)]*\)'
+
+  - id: java-mybatis-plus-dynamic-sql
+    languages: [java]
+    severity: WARNING
+    message: 检测到 MyBatis-Plus 原始 SQL 片段方法调用（apply/last/inSql/exists/having）。若传入非字面量参数且未做白名单约束，可能引发 SQL 注入。
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      owasp: "A03:2021"
+      confidence: medium
+    pattern-either:
+      - patterns:
+          - pattern: $WRAPPER.apply($SQL, ...)
+          - pattern-not: $WRAPPER.apply("...", ...)
+      - patterns:
+          - pattern: $WRAPPER.last($SQL)
+          - pattern-not: $WRAPPER.last("...")
+      - patterns:
+          - pattern: $WRAPPER.inSql($COL, $SQL)
+          - pattern-not: $WRAPPER.inSql($COL, "...")
+      - patterns:
+          - pattern: $WRAPPER.exists($SQL)
+          - pattern-not: $WRAPPER.exists("...")
+      - patterns:
+          - pattern: $WRAPPER.having($SQL, ...)
+          - pattern-not: $WRAPPER.having("...", ...)
+
+  - id: java-jpa-native-query-concat
+    languages: [java]
+    severity: ERROR
+    message: 检测到 JPA EntityManager.createNativeQuery 字符串拼接。请确认是否存在外部输入拼接，改用命名或位置参数绑定。
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      owasp: "A03:2021"
+      confidence: medium
+    pattern: $EM.createNativeQuery($A + $B, ...)
+
+  - id: java-runtime-exec
+    languages: [java]
+    severity: WARNING
+    message: 检测到 Runtime.getRuntime().exec 调用。请确认命令及参数是否受外部输入控制，避免 shell 拼接。
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      owasp: "A03:2021"
+      confidence: medium
+    pattern: Runtime.getRuntime().exec(...)
+
+  - id: java-processbuilder-shell-exec
+    languages: [java]
+    severity: WARNING
+    message: 检测到 ProcessBuilder 通过 shell 解释器（sh/bash/cmd）执行命令。请核查命令字符串是否包含未校验的外部输入。
+    metadata:
+      category: security
+      cwe: "CWE-78"
+      owasp: "A03:2021"
+      confidence: medium
+    pattern-either:
+      - pattern: new ProcessBuilder("sh", "-c", $CMD)
+      - pattern: new ProcessBuilder("/bin/sh", "-c", $CMD)
+      - pattern: new ProcessBuilder("bash", "-c", $CMD)
+      - pattern: new ProcessBuilder("/bin/bash", "-c", $CMD)
+      - pattern: new ProcessBuilder("cmd", "/c", $CMD)
+      - pattern: new ProcessBuilder("cmd.exe", "/c", $CMD)
+
+  - id: java-spel-expression-injection
+    languages: [java]
+    severity: ERROR
+    message: 检测到 Spring SpEL 动态表达式解析。若表达式字符串受外部输入控制，且未使用 SimpleEvaluationContext，可能导致远程代码执行。
+    metadata:
+      category: security
+      cwe: "CWE-917"
+      owasp: "A03:2021"
+      confidence: medium
+    patterns:
+      - pattern: $PARSER.parseExpression($EXPR)
+      - pattern-not: $PARSER.parseExpression("...")
+
+  - id: java-ognl-expression-injection
+    languages: [java]
+    severity: ERROR
+    message: 检测到 OGNL 表达式求值入口。请核查表达式是否来自外部可控输入。
+    metadata:
+      category: security
+      cwe: "CWE-917"
+      owasp: "A03:2021"
+      confidence: medium
+    pattern-either:
+      - pattern: Ognl.getValue($EXPR, ...)
+      - pattern: Ognl.parseExpression($EXPR)
+
+  - id: java-script-engine-eval
+    languages: [java]
+    severity: ERROR
+    message: 检测到动态脚本执行（ScriptEngine / GroovyShell）。若脚本内容受外部输入控制，将导致任意代码执行。
+    metadata:
+      category: security
+      cwe: "CWE-94"
+      owasp: "A03:2021"
+      confidence: medium
+    pattern-either:
+      - patterns:
+          - pattern: $ENGINE.eval($SCRIPT, ...)
+          - pattern-not: $ENGINE.eval("...", ...)
+      - patterns:
+          - pattern: $GROOVY.evaluate($SCRIPT, ...)
+          - pattern-not: $GROOVY.evaluate("...", ...)
+
+  - id: java-jndi-lookup-dynamic
+    languages: [java]
+    severity: ERROR
+    message: 检测到动态 JNDI lookup 调用。若查找名称受外部输入控制，可能导致 JNDI 注入与远程代码执行。
+    metadata:
+      category: security
+      cwe: "CWE-74"
+      owasp: "A03:2021"
+      confidence: medium
+    patterns:
+      - pattern: $CTX.lookup($NAME)
+      - pattern-not: $CTX.lookup("...")

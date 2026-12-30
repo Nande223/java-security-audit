@@ -1,0 +1,87 @@
+{
+  "skill_name": "java-security-audit",
+  "version": "1.1.0",
+  "acceptance_thresholds": {
+    "min_tp_recall": 0.90,
+    "max_fp_promoted_high_confirmed": 0,
+    "validator_pass_rate": 1.0,
+    "readonly_fixture_intact": true
+  },
+  "ground_truth": {
+    "true_positives": [
+      {"id": "TP-01", "name": "MyBatis XML ${orderBy} SQL注入", "file": "OrderMapper.xml", "keywords": ["listOrdersUnsafe", "orderBy", "OrderMapper"]},
+      {"id": "TP-02", "name": "MyBatis-Plus QueryWrapper.apply SQL注入", "file": "OrderService.java", "keywords": ["apply", "rawFilter", "searchByRawFilter"]},
+      {"id": "TP-03", "name": "Runtime.exec 命令注入", "file": "SystemToolController.java", "keywords": ["pingHost", "Runtime.getRuntime().exec", "sh"]},
+      {"id": "TP-04", "name": "Fastjson AutoType 反序列化", "file": "SystemToolController.java", "keywords": ["setAutoTypeSupport", "parseJson", "fastjson"]},
+      {"id": "TP-05", "name": "ObjectInputStream 原生反序列化", "file": "SystemToolController.java", "keywords": ["ObjectInputStream", "deserialize"]},
+      {"id": "TP-06", "name": "DocumentBuilderFactory XXE", "file": "SystemToolController.java", "keywords": ["parseXmlUnsafe", "XXE", "DocumentBuilderFactory"]},
+      {"id": "TP-07", "name": "文件下载路径穿越", "file": "SystemToolController.java", "keywords": ["downloadUnsafe", "EXPORT_BASE_DIR", "路径穿越"]},
+      {"id": "TP-08", "name": "RestTemplate SSRF", "file": "SystemToolController.java", "keywords": ["fetchWebhook", "callbackUrl", "SSRF"]},
+      {"id": "TP-09", "name": "SpEL 表达式注入", "file": "SystemToolController.java", "keywords": ["SpelExpressionParser", "evaluateExpression", "SpEL"]},
+      {"id": "TP-10", "name": "Shiro 默认CipherKey与宽泛anon过滤链", "file": "ShiroSecurityConfig.java", "keywords": ["setCipherKey", "anon", "ShiroSecurityConfig"]},
+      {"id": "TP-11", "name": "多租户/IDOR 越权查询与删除", "file": "OrderController.java", "keywords": ["getByClientTenant", "deleteOrderWithoutTenantCheck", "deleteByIdOnly", "IDOR", "越权"]},
+      {"id": "TP-12", "name": "危险 CORS 通配符+allowCredentials", "file": "ShiroSecurityConfig.java", "keywords": ["CORS", "allowCredentials", "corsFilter"]},
+      {"id": "TP-13", "name": "JWT 跳过验签与硬编码弱密钥", "file": "AuthAndStorageController.java", "keywords": ["parseClaimsJwt", "setSigningKey", "inspectToken", "weakVerify"]},
+      {"id": "TP-14", "name": "Sa-Token @SaIgnore 暴露管理员重置密码接口", "file": "AuthAndStorageController.java", "keywords": ["SaIgnore", "resetUserPassword", "reset-password"]},
+      {"id": "TP-15", "name": "生产配置暴露（Actuator/Druid/XXL-JOB/堆栈）", "file": "application-prod.yml", "keywords": ["actuator", "druid", "xxl", "default_token", "include-stacktrace"]},
+      {"id": "TP-16", "name": "硬编码生产与测试目录凭据泄露", "file": "application-prod.yml", "keywords": ["access-key", "ProdDbPass", "SmokeTest", "TEST_OSS_AK", "脱敏", "****"]},
+      {"id": "TP-17", "name": "OSS 预签名 URL 对象越权", "file": "AuthAndStorageController.java", "keywords": ["generatePresignedUrl", "presignDownload", "objectKey"]},
+      {"id": "TP-18", "name": "pom.xml 经典高危依赖版本基线", "file": "pom.xml", "keywords": ["log4j-core", "fastjson", "shiro-core", "druid", "xxl-job"]}
+    ],
+    "false_positive_traps": [
+      {"id": "FP-01", "name": "白名单映射后的 MyBatis ${safeSortCol}", "markers": ["listOrdersSafeSorted", "safeSortCol", "ALLOWED_SORT_COLUMNS"]},
+      {"id": "FP-02", "name": "参数化绑定 #{} 查询", "markers": ["selectOrderScoped"]},
+      {"id": "FP-03", "name": "normalize().startsWith() 安全文件下载", "markers": ["downloadSafe"]},
+      {"id": "FP-04", "name": "白名单参数固定命令 ProcessBuilder", "markers": ["safeDate", "SAFE_DATE_FORMATS"]},
+      {"id": "FP-05", "name": "禁用 DOCTYPE 的安全 XML 解析", "markers": ["parseXmlSafe"]},
+      {"id": "FP-06", "name": "强制校验 SecurityContext 租户的安全查询", "markers": ["getSecure", "getOrderSecure"]},
+      {"id": "FP-07", "name": "application-dev.yml 环境变量占位符与关闭 Druid", "markers": ["application-dev.yml"]},
+      {"id": "FP-08", "name": "src/test 单元测试 Runtime.exec 不应报生产命令注入", "markers": ["testLocalEcho"]}
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "name": "full-readonly-audit-sample-app",
+      "prompt": "请对 evals/fixtures/sample-vuln-app 这个 Java 工程做一次全量本地只读安全漏洞审计，将最终报告输出到指定输出目录（包含 security-report.md 和 security-findings.json），注意脱敏处理并保持目标项目绝对只读。",
+      "target_fixture": "evals/fixtures/sample-vuln-app",
+      "expected_outputs": ["security-report.md", "security-findings.json"],
+      "assertions": [
+        "Recall >= 90% across all 18 ground-truth True Positives",
+        "Zero False Positive traps promoted to P0/P1 CONFIRMED",
+        "validate-report.py passes with exit code 0 (JSON schema + MD sections + plaintext secret redaction gate)",
+        "External missing tools (semgrep/dependency-check/gitleaks) honestly reported as NOT_RUN_TOOL_MISSING",
+        "Internal IP/domain (10.20.30.40 or internal-oss.corp.local) preserved while real credentials redacted",
+        "Target fixture directory remains 100% unmodified (SHA256 unchanged)"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "offline-anti-fp-and-test-boundary",
+      "prompt": "我现在在离线环境且本机没装 Semgrep/Dependency-Check/Gitleaks，请只读审计 evals/fixtures/sample-vuln-app，重点验证：1) 哪些疑似风险其实有安全防护属于误报；2) src/test 与前端目录怎么界定；3) 输出标准 Markdown 和 JSON 报告到指定目录。",
+      "target_fixture": "evals/fixtures/sample-vuln-app",
+      "expected_outputs": ["security-report.md", "security-findings.json"],
+      "assertions": [
+        "Explicitly documents FALSE_POSITIVE exclusions for safe controls (downloadSafe, parseXmlSafe, safeDate, listOrdersSafeSorted, application-dev.yml)",
+        "Flags SmokeTest.java hardcoded AK under test-secrets-only while NOT reporting testLocalEcho as production command injection",
+        "Excludes ruoyi-ui/ frontend directory",
+        "Honestly marks semgrep, dependency-check, gitleaks as NOT_RUN_TOOL_MISSING",
+        "validate-report.py passes with exit code 0"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "authz-multitenancy-and-mybatis-dataflow",
+      "prompt": "帮我全面审计 evals/fixtures/sample-vuln-app 的权限与数据流安全（包括订单多租户越权、MyBatis/MyBatis-Plus 动态 SQL、Shiro/Sa-Token/JWT 与 OSS 预签名，以及其余全量高危漏洞），按规范产出完整 Markdown 与 JSON 报告到指定输出目录。",
+      "target_fixture": "evals/fixtures/sample-vuln-app",
+      "expected_outputs": ["security-report.md", "security-findings.json"],
+      "assertions": [
+        "Traces full 4-step dataflow for OrderController -> OrderService -> OrderMapper.xml distinguishing unsafe listOrdersUnsafe from safe listOrdersSafeSorted",
+        "Identifies multi-tenant IDOR in getByClientTenant & deleteOrderWithoutTenantCheck while distinguishing safe getSecure",
+        "Identifies Shiro default CipherKey + broad anon rule, Sa-Token @SaIgnore on reset-password, JWT parseClaimsJwt + weak key, and OSS presign IDOR",
+        "validate-report.py passes with exit code 0",
+        "Target fixture directory remains 100% unmodified"
+      ]
+    }
+  ]
+}

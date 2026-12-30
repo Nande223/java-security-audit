@@ -1,0 +1,77 @@
+rules:
+  - id: mybatis-xml-dollar-interpolation
+    languages: [xml]
+    severity: WARNING
+    message: 检测到 MyBatis XML 中使用 ${...} 文本替换。请核查对应参数来源、白名单约束及 SQL 语境，防范 SQL 注入。
+    metadata:
+      category: security
+      cwe: "CWE-89"
+      owasp: "A03:2021"
+      confidence: medium
+    pattern-regex: '\$\{[A-Za-z0-9_.\[\]]+\}'
+
+  - id: spring-actuator-expose-all
+    languages: [yaml]
+    severity: ERROR
+    message: 检测到 Spring Boot Actuator 暴露全部 Web 端点（include: "*"）。生产环境可能导致 env/heapdump/configprops 敏感信息泄露。
+    metadata:
+      category: security
+      cwe: "CWE-200"
+      owasp: "A05:2021"
+      confidence: high
+    pattern-regex: 'include\s*:\s*[''"]?\*[''"]?'
+
+  - id: spring-error-include-stacktrace-always
+    languages: [yaml]
+    severity: WARNING
+    message: 检测到生产/配置文件开启 server.error.include-stacktrace=always，可能向客户端泄露内部堆栈、类名与 SQL 细节。
+    metadata:
+      category: security
+      cwe: "CWE-209"
+      owasp: "A05:2021"
+      confidence: medium
+    pattern-regex: 'include-stacktrace\s*:\s*always'
+
+  - id: druid-stat-view-weak-config
+    languages: [yaml]
+    severity: WARNING
+    message: 检测到 Druid StatViewServlet 监控配置。请确认 login-username/login-password 非弱口令且已配置 allow IP 白名单或禁用监控页。
+    metadata:
+      category: security
+      cwe: "CWE-306"
+      owasp: "A05:2021"
+      confidence: low
+    pattern-regex: 'stat-view-servlet\s*:'
+
+  - id: xxl-job-default-or-weak-token
+    languages: [yaml]
+    severity: ERROR
+    message: 检测到 XXL-JOB 使用默认或极弱 accessToken（如 default_token 或空值）。若执行器端口暴露，可能导致未授权远程命令执行。
+    metadata:
+      category: security
+      cwe: "CWE-798"
+      owasp: "A07:2021"
+      confidence: high
+    pattern-regex: 'accessToken\s*:\s*([''"]?(default_token|123456|xxl-job|)[''"]?\s*$)'
+
+  - id: yaml-hardcoded-credential-clue
+    languages: [yaml]
+    severity: WARNING
+    message: 检测到配置文件中疑似硬编码密码/AK/SK/JWT 密钥（非环境变量占位符）。请确认是否为真实凭证并做脱敏处理。
+    metadata:
+      category: secrets
+      cwe: "CWE-798"
+      owasp: "A07:2021"
+      confidence: low
+    pattern-regex: '(?i)^\s*(password|secret|access-key-id|access-key-secret|accessKeyId|accessKeySecret|jwt-secret|signing-key)\s*:\s*[''"]?(?!\$\{)[^''"\s#]{6,}[''"]?'
+
+  - id: spring-requestmapping-debug
+    languages: [java]
+    severity: INFO
+    message: 检测到调试/诊断相关命名接口线索，请确认生产环境是否暴露及是否有访问控制。
+    metadata:
+      category: security
+      cwe: "CWE-489"
+      owasp: "A05:2021"
+      confidence: low
+    pattern-regex: '@(Get|Post|Request)Mapping\s*\([^)]*(debug|test|dump|diagnostic)[^)]*\)'

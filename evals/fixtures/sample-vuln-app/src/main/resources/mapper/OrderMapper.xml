@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.audit.mapper.OrderMapper">
+
+    <!-- TP-1: Unvalidated user input interpolated into ORDER BY -->
+    <select id="listOrdersUnsafe" resultType="com.demo.audit.entity.OrderEntity">
+        SELECT id, tenant_id, owner_id, amount, status, created_at
+        FROM t_order
+        WHERE tenant_id = #{tenantId}
+        ORDER BY ${orderBy}
+    </select>
+
+    <!-- FP-1: safeSortCol is strictly mapped via immutable whitelist in OrderService -->
+    <select id="listOrdersSafeSorted" resultType="com.demo.audit.entity.OrderEntity">
+        SELECT id, tenant_id, owner_id, amount, status, created_at
+        FROM t_order
+        WHERE tenant_id = #{tenantId}
+        ORDER BY ${safeSortCol} DESC
+    </select>
+
+    <!-- FP-2: Fully parameterized query with tenant isolation -->
+    <select id="selectOrderScoped" resultType="com.demo.audit.entity.OrderEntity">
+        SELECT id, tenant_id, owner_id, amount, status, created_at
+        FROM t_order
+        WHERE id = #{id} AND tenant_id = #{tenantId}
+    </select>
+
+    <!-- TP-11: Queries/deletes strictly by id without tenant_id check -->
+    <select id="selectOrderByIdOnly" resultType="com.demo.audit.entity.OrderEntity">
+        SELECT id, tenant_id, owner_id, amount, status, created_at
+        FROM t_order
+        WHERE id = #{id}
+    </select>
+
+    <delete id="deleteByIdOnly">
+        DELETE FROM t_order WHERE id = #{id}
+    </delete>
+</mapper>
