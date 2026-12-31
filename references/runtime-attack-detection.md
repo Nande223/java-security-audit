@@ -18,9 +18,9 @@
 
 ## 2. 攻击日志检测规范（阶段 5）
 
-可执行内置零依赖只读脚本：
+可执行内置零依赖只读脚本（相对本文件位于 `../scripts/scan-logs.sh`）：
 ```bash
-bash "<SKILL_DIR>/scripts/scan-logs.sh" "<日志文件或目录>" "<OUT_DIR>"
+bash "{skill-root}/scripts/scan-logs.sh" "{log_path}" "{out_dir}"
 ```
 
 ### 重点检测类别

@@ -306,7 +306,7 @@ def main() -> int:
 
     # Generate compact triage-summary.md for LLM Phase 4 consumption
     md: List[str] = [
-        f"# 候选安全线索聚合摘要（{profile.get('project_name', 'Java Project')}）",
+        f"# JavaLens 洞见 · 候选安全线索聚合摘要（{profile.get('project_name', 'Java Project')}）",
         "",
         "> 本文件为自动化扫描与内置预索引的**脱敏候选线索**，不等于最终确认漏洞。所有候选必须经 AI 源码数据流核验后再定态定级。",
         "",

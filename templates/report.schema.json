@@ -30,6 +30,7 @@
         "audit_scope": {"type": "string", "minLength": 1},
         "mode": {"const": "local-readonly"},
         "skill_version": {"type": "string", "minLength": 1},
+        "tool_brand": {"type": "string"},
         "report_language": {"type": "string"}
       },
       "additionalProperties": false

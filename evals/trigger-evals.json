@@ -1,5 +1,9 @@
 [
   {
+    "query": "用 JavaLens 洞见帮我扫一下当前这个 Spring Boot 后台工程的安全漏洞、越权问题和硬编码密钥，只生成脱敏 Markdown 和 JSON 报告，不要修改代码。",
+    "should_trigger": true
+  },
+  {
     "query": "我们这个基于若依改的 Spring Boot 后台下周要上线了，帮我做一次全量本地安全漏洞扫描，重点看看 MyBatis SQL 注入、越权和配置文件泄露，出份 Markdown 和 JSON 报告，别改业务代码。",
     "should_trigger": true
   },

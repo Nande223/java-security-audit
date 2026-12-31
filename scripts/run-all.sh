@@ -25,7 +25,7 @@ mkdir -p "$OUT/raw"
 chmod 700 "$OUT/raw" 2>/dev/null || true
 OUT_ABS="$(cd "$OUT" && pwd)"
 
-echo "Starting local read-only Java security scan"
+echo "Starting JavaLens 洞见 (java-security-audit) local read-only scan"
 echo "  Target : $ROOT"
 echo "  Output : $OUT_ABS"
 if [ -n "$LOG_ARG" ]; then
@@ -107,6 +107,7 @@ for fn in (
             pass
 
 summary = {
+    "tool_brand": "JavaLens 洞见",
     "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "target_root": root,
     "output_dir": str(out_dir),

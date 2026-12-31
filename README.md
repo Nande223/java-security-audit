@@ -1,6 +1,7 @@
-# java-security-audit
+# JavaLens 洞见（java-security-audit）
 
-通用 Java 后端工程全量只读安全审计 Skill（v1.1），面向 Antigravity、Claude Code、Codex 等代码 Agent。
+> **JavaLens 洞见**：**Lens**（只读透视，不侵入业务源码）+ **洞见**（洞察真实漏洞，精准甄别误报）。  
+> 通用 Java 后端工程全量只读安全审计 Skill（v1.1，机器标识符 `java-security-audit`），面向 Antigravity、Claude Code、Codex 等代码 Agent。
 
 ## 核心特性（v1.1）
 
@@ -19,7 +20,7 @@
 
 ```text
 java-security-audit/
-├── SKILL.md                  # Skill 主入口与 9 阶段审计工作流（v1.1）
+├── SKILL.md                  # JavaLens 洞见 Skill 主入口与 9 阶段审计工作流（v1.1）
 ├── README.md                 # 使用与维护说明
 ├── rules/semgrep/            # 5 个模块化 Semgrep 规则文件（共 45 条规则）
 ├── scripts/                  # Bash 3.2 兼容脚本 + Python 3 标准库引擎
@@ -37,7 +38,7 @@ java-security-audit/
 └── evals/                    # 合成 Java 漏洞靶场、合成攻击日志、回归脚本与触发词集（安装 Skill 时可忽略）
 ```
 
-> **安装分发提示**：将本 Skill 复制或链接到你的 Agent Skill 目录（如 `~/.agents/skills/java-security-audit`）时，仅需核心目录（`SKILL.md`、`rules/`、`scripts/`、`references/`、`templates/`），可按需忽略 `evals/` 开发验证目录。
+> **安装分发提示**：将本目录复制或软链接到你的 Agent 全局或项目级 Skills 目录（保持目录名为 `java-security-audit`）时，仅需核心目录（`SKILL.md`、`rules/`、`scripts/`、`references/`、`templates/`），可按需忽略 `evals/` 开发验证目录。
 
 ## 快速开始
 
@@ -49,22 +50,23 @@ java-security-audit/
 ### 2. 手动运行本地只读采集
 
 ```bash
-# 仅源码/配置/依赖只读扫描（默认输出到 $TARGET_DIR/security-reports/<timestamp>/）
-bash "$SKILL_DIR/scripts/run-all.sh" "$TARGET_DIR"
+# {skill-root} 为本仓库绝对路径，{project-root} 为待审计 Java 工程根目录
+# 仅源码/配置/依赖只读扫描（默认输出到 {project-root}/security-reports/{timestamp}/）
+bash "{skill-root}/scripts/run-all.sh" "{project-root}"
 
 # 如同时授权提供攻击日志文件或目录（第 3 参数）
-bash "$SKILL_DIR/scripts/run-all.sh" "$TARGET_DIR" "$TARGET_DIR/security-reports/run-1" "/path/to/access-logs"
+bash "{skill-root}/scripts/run-all.sh" "{project-root}" "{project-root}/security-reports/run-1" "{log_path}"
 ```
 
 ### 3. 由代码 Agent 执行完整审计与门禁校验
 
-让 Agent 加载 `SKILL.md` 开展 9 阶段审计，产出 `security-report.md`、`security-findings.json`（及提供日志/运行时证据时的 `attack-event-report.md`），并执行门禁自检：
+让 Agent 加载 `./SKILL.md`（或直接指令“用 JavaLens 洞见审计当前 Java 项目”）开展 9 阶段审计，产出 `security-report.md`、`security-findings.json`（及提供日志/运行时证据时的 `attack-event-report.md`），并执行门禁自检：
 
 ```bash
-python3 "$SKILL_DIR/scripts/validate-report.py" \
-  --json "$OUT_DIR/security-findings.json" \
-  --md "$OUT_DIR/security-report.md" \
-  --exec-summary "$OUT_DIR/execution-summary.json"
+python3 "{skill-root}/scripts/validate-report.py" \
+  --json "{out_dir}/security-findings.json" \
+  --md "{out_dir}/security-report.md" \
+  --exec-summary "{out_dir}/execution-summary.json"
 ```
 
 ## 验证与评估（开发维护）
@@ -75,6 +77,6 @@ for f in scripts/*.sh; do bash -n "$f" || exit 1; done
 
 # 2. 对合成 Java 靶场 + 合成攻击日志运行采集并校验规则、Schema、只读性与脱敏门禁
 ALLOW_OVERWRITE=1 bash scripts/run-all.sh evals/fixtures/sample-vuln-app evals/workspace/script-test-out
-ALLOW_OVERWRITE=1 bash scripts/scan-logs.sh evals/fixtures/sample-attack-logs evals/workspace/script-test-logs-out
+bash scripts/scan-logs.sh evals/fixtures/sample-attack-logs evals/workspace/script-test-logs-out
 python3 evals/verify_skill_assets.py evals/workspace/script-test-out evals/workspace/script-test-logs-out
 ```
