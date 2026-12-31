@@ -1,5 +1,6 @@
 ---
 name: java-security-audit
+version: 1.1.0
 description: JavaLens 洞见 — 对 Java 后端工程执行全量本地只读安全漏洞审计与攻击迹象核查，覆盖源码高危模式（SQL/命令/表达式/JNDI 注入、反序列化、XXE、SSRF、路径穿越、越权与多租户隔离）、Maven/Gradle 依赖风险、密钥泄露、Log4j/Logback、授权提供的攻击日志与运行时证据关联，以及 Spring/Shiro/Sa-Token/OAuth2·JWT/MyBatis/若依/人人/JeecgBoot/Druid/XXL-JOB/OSS 专项检查，输出脱敏 Markdown 与 JSON 报告。Use when the user asks for JavaLens 洞见, a Java security audit, scanning a Java/Spring/MyBatis/Shiro/Log4j codebase for vulnerabilities, checking multi-tenant/IDOR access control, auditing Maven/Gradle CVE risks or hardcoded secrets, or analyzing authorized Java attack logs and runtime telemetry (read-only, report only).
 ---
 

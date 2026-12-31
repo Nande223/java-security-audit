@@ -8,7 +8,8 @@
 __pycache__/
 *.py[cod]
 
-# Transient audit outputs & eval run workspaces
+# Transient audit outputs, packaging dist & eval run workspaces
+dist/
 security-reports/
 evals/workspace/
 *.log
